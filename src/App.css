@@ -1,0 +1,10 @@
+.app { max-width: 32rem; margin: 2rem auto; padding: 0 1rem; text-align: left; }
+.add { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.add input { flex: 1; }
+ul { list-style: none; padding: 0; }
+li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #8884; }
+li span, li input[type='text'], li input:not([type]) { flex: 1; }
+li.checked span { text-decoration: line-through; opacity: .6; }
+.empty { opacity: .6; }
+.clear { margin-top: 1rem; }
+[role='alert'] { color: #c00; }
