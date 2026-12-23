@@ -1,11 +1,11 @@
 import { useState, type FormEvent } from 'react'
 import './App.css'
 import type { ItemRepository } from './data/ItemRepository'
-import { LocalStorageItemRepository } from './data/LocalStorageItemRepository'
+import { createRepository } from './data'
 import type { Item } from './types'
 import { useItems } from './useItems'
 
-const defaultRepo = new LocalStorageItemRepository()
+const defaultRepo = createRepository()
 
 export default function App({ repo = defaultRepo }: { repo?: ItemRepository }) {
   const { items, error, add, toggle, rename, remove, clearChecked } = useItems(repo)
