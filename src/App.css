@@ -4,6 +4,10 @@
 ul { list-style: none; padding: 0; }
 li { display: flex; align-items: center; gap: .5rem; padding: .4rem 0; border-bottom: 1px solid #8884; }
 li span, li input[type='text'], li input:not([type]) { flex: 1; }
+li.dragging { position: relative; z-index: 1; background: Canvas; box-shadow: 0 2px 8px #0004; }
+.handle { cursor: grab; touch-action: none; padding: .25rem .5rem; background: none; border: none; font-size: 1.1rem; line-height: 1; opacity: .6; }
+.handle:active { cursor: grabbing; }
+.handle:disabled { cursor: default; opacity: .2; }
 li.checked span { text-decoration: line-through; opacity: .6; }
 .empty { opacity: .6; }
 .clear { margin-top: 1rem; }

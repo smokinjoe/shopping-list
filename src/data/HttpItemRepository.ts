@@ -49,4 +49,9 @@ export class HttpItemRepository implements ItemRepository {
   async clearChecked(): Promise<void> {
     await this.request('/api/items?checked=true', { method: 'DELETE' })
   }
+
+  async reorder(ids: string[]): Promise<Item[]> {
+    const res = await this.request('/api/items/order', { method: 'PUT', body: JSON.stringify({ ids }) })
+    return (await res.json()) as Item[]
+  }
 }
