@@ -10,4 +10,9 @@ export interface ItemRepository {
   update(id: string, changes: Partial<Pick<Item, 'name' | 'checked'>>): Promise<Item>
   remove(id: string): Promise<void>
   clearChecked(): Promise<void>
+  /**
+   * Set the list order; array position is the only ordering contract. Unknown ids
+   * are ignored, unmentioned items follow the listed ones. Rejects duplicates.
+   */
+  reorder(ids: string[]): Promise<Item[]>
 }

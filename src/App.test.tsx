@@ -31,6 +31,21 @@ describe('App', () => {
     expect(await screen.findByText('Nothing on the list.')).toBeInTheDocument()
   })
 
+  it('disables reorder handles while an item is being renamed', async () => {
+    const user = userEvent.setup()
+    render(<App repo={new LocalStorageItemRepository()} />)
+    await user.type(screen.getByLabelText('New item'), 'milk{Enter}')
+    await user.type(screen.getByLabelText('New item'), 'eggs{Enter}')
+    expect(await screen.findByLabelText('Reorder eggs')).toBeEnabled()
+
+    await user.click(screen.getByLabelText('Edit milk'))
+    expect(screen.getByLabelText('Reorder milk')).toBeDisabled()
+    expect(screen.getByLabelText('Reorder eggs')).toBeDisabled()
+
+    await user.keyboard('{Escape}')
+    expect(await screen.findByLabelText('Reorder eggs')).toBeEnabled()
+  })
+
   it('persists across remounts', async () => {
     const user = userEvent.setup()
     const first = render(<App repo={new LocalStorageItemRepository()} />)

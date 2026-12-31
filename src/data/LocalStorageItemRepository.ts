@@ -1,4 +1,5 @@
 import type { Item } from '../types'
+import { applyOrder } from './applyOrder'
 import type { ItemRepository } from './ItemRepository'
 
 export class LocalStorageItemRepository implements ItemRepository {
@@ -54,5 +55,11 @@ export class LocalStorageItemRepository implements ItemRepository {
 
   async clearChecked(): Promise<void> {
     this.write(this.read().filter((i) => !i.checked))
+  }
+
+  async reorder(ids: string[]): Promise<Item[]> {
+    const items = applyOrder(this.read(), ids)
+    this.write(items)
+    return items
   }
 }

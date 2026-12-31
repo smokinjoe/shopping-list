@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { Hono } from 'hono'
+import { applyOrder, validateIds } from '../src/data/applyOrder'
 import type { Item } from '../src/types'
 import type { Db } from './db'
 
@@ -28,10 +29,23 @@ function parseName(v: unknown): string | null {
 export function createApp(db: Db) {
   const app = new Hono()
   const byId = db.prepare('SELECT * FROM items WHERE id = ?')
+  const allRows = db.prepare('SELECT * FROM items ORDER BY position, rowid')
+  const setPosition = db.prepare('UPDATE items SET position = ? WHERE id = ?')
+  const listItems = () => (allRows.all() as Row[]).map(toItem)
 
-  app.get('/api/items', (c) => {
-    const rows = db.prepare('SELECT * FROM items ORDER BY rowid').all() as Row[]
-    return c.json(rows.map(toItem))
+  app.get('/api/items', (c) => c.json(listItems()))
+
+  app.put('/api/items/order', async (c) => {
+    const body = (await c.req.json().catch(() => null)) as { ids?: unknown } | null
+    const error = validateIds(body?.ids)
+    if (error) return c.json({ error }, 400)
+    const ids = body!.ids as string[]
+    const reordered = db.transaction(() => {
+      const items = applyOrder(listItems(), ids)
+      items.forEach((item, i) => setPosition.run(i, item.id))
+      return items
+    })
+    return c.json(reordered())
   })
 
   app.post('/api/items', async (c) => {
@@ -44,7 +58,10 @@ export function createApp(db: Db) {
       checked: false,
       createdAt: new Date().toISOString(),
     }
-    db.prepare('INSERT INTO items (id, name, checked, created_at) VALUES (?, ?, 0, ?)').run(
+    db.prepare(
+      `INSERT INTO items (id, name, checked, created_at, position)
+       VALUES (?, ?, 0, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM items))`,
+    ).run(
       item.id,
       item.name,
       item.createdAt,

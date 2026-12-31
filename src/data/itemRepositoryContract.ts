@@ -42,6 +42,56 @@ export function itemRepositoryContract(
       expect((await repo.list()).map((i) => i.name)).toEqual(['eggs'])
     })
 
+    describe('reorder', () => {
+      const names = (items: { name: string }[]) => items.map((i) => i.name)
+
+      it('reorders items and persists the new order', async () => {
+        const a = await repo.add('milk')
+        const b = await repo.add('eggs')
+        const c = await repo.add('bread')
+        const result = await repo.reorder([c.id, a.id, b.id])
+        expect(names(result)).toEqual(['bread', 'milk', 'eggs'])
+        expect(names(await repo.list())).toEqual(['bread', 'milk', 'eggs'])
+      })
+
+      it('appends new items after a reorder', async () => {
+        const a = await repo.add('milk')
+        const b = await repo.add('eggs')
+        await repo.reorder([b.id, a.id])
+        await repo.add('bread')
+        expect(names(await repo.list())).toEqual(['eggs', 'milk', 'bread'])
+      })
+
+      it('keeps order when an item is checked', async () => {
+        const a = await repo.add('milk')
+        const b = await repo.add('eggs')
+        await repo.reorder([b.id, a.id])
+        await repo.update(b.id, { checked: true })
+        expect(names(await repo.list())).toEqual(['eggs', 'milk'])
+      })
+
+      it('ignores unknown ids', async () => {
+        const a = await repo.add('milk')
+        const b = await repo.add('eggs')
+        const result = await repo.reorder(['ghost', b.id, a.id])
+        expect(names(result)).toEqual(['eggs', 'milk'])
+      })
+
+      it('puts unmentioned items after listed ones, keeping their relative order', async () => {
+        const a = await repo.add('milk')
+        await repo.add('eggs')
+        await repo.add('bread')
+        const d = await repo.add('jam')
+        const result = await repo.reorder([d.id, a.id])
+        expect(names(result)).toEqual(['jam', 'milk', 'eggs', 'bread'])
+      })
+
+      it('rejects duplicate ids', async () => {
+        const a = await repo.add('milk')
+        await expect(repo.reorder([a.id, a.id])).rejects.toThrow()
+      })
+    })
+
     it('clears only checked items', async () => {
       const a = await repo.add('milk')
       await repo.add('eggs')
